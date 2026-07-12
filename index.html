@@ -840,7 +840,10 @@ function renderPostForm() {
   document.getElementById('chips').innerHTML = CHIP_TAGS.map(c => '<span class="chip' + (selChips.includes(c.v) ? ' on' : '') + '" onclick="togChip(\'' + c.v + '\')" style="cursor:pointer;user-select:none;touch-action:manipulation">' + c.l + '</span>').join('');
 }
 function selType(v) { postForm.type = v; renderPostForm(); var b = document.getElementById('btnNext'); b.classList.remove('btn-disabled'); b.removeAttribute('disabled'); }
-function togChip(v) { let i = selChips.indexOf(v); if (i > -1) selChips.splice(i, 1); else selChips.push(v); renderPostForm(); }
+function togChip(v) { let i = selChips.indexOf(v); if (i > -1) selChips.splice(i, 1); else selChips.push(v); renderChipsOnly(); }
+function renderChipsOnly() {
+  document.getElementById('chips').innerHTML = CHIP_TAGS.map(c => '<span class="chip' + (selChips.includes(c.v) ? ' on' : '') + '" onclick="togChip(\'' + c.v + '\')" style="cursor:pointer;user-select:none;touch-action:manipulation">' + c.l + '</span>').join('');
+}
 function changeCount(d) { postForm.count = Math.max(1, Math.min(100, postForm.count + d)); document.getElementById('fCount').textContent = postForm.count; }
 
 function goStep2() {
