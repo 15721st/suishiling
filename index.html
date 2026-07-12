@@ -5,112 +5,407 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07C160">
+<meta name="description" content="随时零 - 广州同城零活">
 <title>随时零 - 广州同城零活</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#07C160;--green-dark:#06AD56;--green-light:#E8F8EF;--danger:#FA5151;--warning:#FFC300;--text:#1A1A1A;--text2:#666;--text3:#999;--bg:#F5F5F5;--card:#fff;--border:#EEE;--radius:12px;--shadow:0 2px 12px rgba(0,0,0,.06);--safe:env(safe-area-inset-bottom,0px)}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;font-size:14px;color:var(--text);background:var(--bg);max-width:480px;margin:0 auto;min-height:100vh;position:relative;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
-body::after{content:'';display:block;height:calc(60px + var(--safe))}
-.tab-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:var(--safe)}
-.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0 6px;color:var(--text3);font-size:11px;cursor:pointer;position:relative;transition:color .2s}
-.tab-item.active{color:var(--green)}
-.tab-item .tab-icon{font-size:22px;margin-bottom:2px;line-height:1}
-.header{background:var(--green);color:#fff;padding:12px 16px;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
-.page{display:none;padding:12px 14px;animation:fadeIn .25s}
-.page.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.filter-bar{display:flex;gap:8px;padding:0 0 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.filter-bar::-webkit-scrollbar{display:none}
-.filter-chip{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:13px;background:#fff;color:var(--text2);border:1px solid var(--border);cursor:pointer;white-space:nowrap;transition:all .2s}
-.filter-chip.active{background:var(--green-light);color:var(--green);border-color:var(--green);font-weight:500}
-.sort-row{display:flex;gap:16px;padding:0 0 12px;font-size:13px;color:var(--text3)}
-.sort-item{cursor:pointer;padding:2px 0}
-.sort-item.active{color:var(--green);font-weight:500;border-bottom:2px solid var(--green)}
-.job-card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s}
-.job-card:active{transform:scale(.98)}
-.job-card .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
-.job-card .type-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:4px;font-size:12px;font-weight:500;flex-shrink:0}
-.job-card .title{font-size:16px;font-weight:600;flex:1;margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.job-card .salary{font-size:18px;font-weight:700;color:var(--green);white-space:nowrap;margin-left:8px}
-.job-card .info{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px}
-.job-card .bottom{display:flex;justify-content:space-between;font-size:12px;color:var(--text3)}
-.form-section{margin-bottom:16px}
-.form-label{font-size:14px;font-weight:500;color:var(--text);margin-bottom:8px;display:block}
-.type-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.type-cell{border:1.5px solid var(--border);border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;transition:all .2s;font-size:12px;background:#fff}
-.type-cell .icon{font-size:24px;display:block;margin-bottom:4px}
-.type-cell.selected{border-color:var(--green);background:var(--green-light);color:var(--green)}
-input,textarea,select{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:var(--text);outline:none;transition:border-color .2s;-webkit-appearance:none}
-input:focus,textarea:focus,select:focus{border-color:var(--green)}
-textarea{resize:vertical;min-height:80px}
-.btn{display:flex;align-items:center;justify-content:center;height:44px;border-radius:8px;font-size:15px;font-weight:500;border:none;cursor:pointer;width:100%;transition:opacity .2s}
-.btn:active{opacity:.8}
-.btn-green{background:var(--green);color:#fff}
-.btn-outline{background:transparent;color:var(--green);border:1.5px solid var(--green)}
-.btn-disabled{opacity:.4;pointer-events:none}
-.stepper{display:inline-flex;align-items:center;gap:16px}
-.stepper button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);background:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text)}
-.stepper .val{font-size:18px;font-weight:600;min-width:30px;text-align:center}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{padding:6px 14px;border-radius:20px;font-size:13px;border:1.5px solid var(--border);cursor:pointer;background:#fff;transition:all .2s}
-.chip.on{background:var(--green-light);color:var(--green);border-color:var(--green)}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s}
-.modal-sheet{background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;max-height:85vh;overflow-y:auto;padding:20px 16px 24px;animation:slideUp .3s}
-@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
-.modal-sheet .close{width:36px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 16px}
-.modal-sheet h2{font-size:18px;margin-bottom:12px}
-.modal-sheet .row{display:flex;justify-content:space-between;padding:10px 0;font-size:14px;border-bottom:1px solid var(--border)}
-.modal-sheet .row .l{color:var(--text2)}
-.modal-sheet .row .r{color:var(--text);font-weight:500;text-align:right;flex:1;margin-left:12px}
-.modal-sheet .desc{background:var(--bg);border-radius:8px;padding:12px;margin:12px 0;font-size:13px;color:var(--text2);line-height:1.6}
-.modal-sheet .btn-row{display:flex;gap:10px;margin-top:16px}
-.msg-item{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer}
-.msg-avatar{width:48px;height:48px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-.msg-body{flex:1;margin-left:12px;overflow:hidden}
-.msg-body .name{font-size:15px;font-weight:500}
-.msg-body .preview{font-size:13px;color:var(--text3);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.msg-right{text-align:right;flex-shrink:0;margin-left:8px}
-.msg-right .time{font-size:11px;color:var(--text3)}
-.msg-right .badge{display:inline-block;background:var(--danger);color:#fff;font-size:10px;min-width:18px;height:18px;border-radius:9px;line-height:18px;text-align:center;margin-top:4px;padding:0 5px}
-.profile-header{text-align:center;padding:24px 0}
-.profile-avatar{width:72px;height:72px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 10px}
-.profile-name{font-size:18px;font-weight:600}
-.menu-list{margin-top:8px}
-.menu-item{display:flex;align-items:center;padding:16px 0;border-bottom:1px solid var(--border);cursor:pointer;font-size:15px}
-.menu-item .icon{font-size:20px;margin-right:12px;width:28px;text-align:center}
-.menu-item .arrow{color:var(--text3);margin-left:auto}
-.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:10px 24px;border-radius:8px;font-size:14px;z-index:999;pointer-events:none;animation:toastIn .3s}
-@keyframes toastIn{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-.empty{text-align:center;padding:60px 20px;color:var(--text3)}
-.empty .icon{font-size:48px;margin-bottom:12px}
-.empty p{font-size:14px}
-.chat-page{position:fixed;inset:0;background:var(--bg);z-index:150;display:none;flex-direction:column;max-width:480px;margin:0 auto}
-.chat-page.open{display:flex}
-.chat-header{background:var(--card);padding:12px 16px;display:flex;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
-.chat-header .back{font-size:20px;margin-right:12px;cursor:pointer;color:var(--green)}
-.chat-header .title{font-size:16px;font-weight:600}
-.chat-msgs{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:12px}
-.chat-bubble{max-width:75%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5;word-break:break-all}
-.chat-bubble.mine{align-self:flex-end;background:var(--green-light);color:var(--text);border-bottom-right-radius:4px}
-.chat-bubble.other{align-self:flex-start;background:var(--card);color:var(--text);border-bottom-left-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.chat-bubble .t{font-size:11px;color:var(--text3);margin-top:4px}
-.chat-input-bar{display:flex;gap:8px;padding:10px 16px calc(10px + var(--safe));background:var(--card);border-top:1px solid var(--border)}
-.chat-input-bar input{flex:1;padding:8px 12px;border-radius:20px;background:var(--bg);border:none;font-size:14px}
-.chat-input-bar button{width:60px;height:36px;border-radius:20px;background:var(--green);color:#fff;border:none;font-size:14px;cursor:pointer}
+:root {
+  --green: #07C160; --green-dark: #06AD56; --green-light: #E8F8EF;
+  --danger: #FA5151; --warning: #FFC300; --orange: #FF8C00;
+  --text: #1A1A1A; --text2: #666; --text3: #999;
+  --bg: #F5F5F5; --card: #fff; --border: #EEE; --border2: #E0E0E0;
+  --radius: 12px; --radius-sm: 8px;
+  --shadow: 0 2px 12px rgba(0,0,0,.06);
+  --shadow-lg: 0 4px 20px rgba(0,0,0,.10);
+  --safe: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-size: 14px; color: var(--text); background: var(--bg);
+  max-width: 480px; margin: 0 auto; min-height: 100vh;
+  position: relative; overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+body::after { content: ''; display: block; height: calc(64px + var(--safe)); }
+
+/* ---- HEADER ---- */
+.header {
+  background: var(--green); color: #fff; padding: 14px 16px;
+  font-size: 17px; font-weight: 600; display: flex;
+  align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+  letter-spacing: 1px;
+}
+.header .h-left { font-size: 13px; opacity: 0.9; }
+.header .h-title { font-size: 18px; letter-spacing: 2px; }
+
+/* ---- TAB BAR ---- */
+.tab-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; background: var(--card);
+  border-top: 1px solid var(--border); display: flex; z-index: 100;
+  padding-bottom: var(--safe); box-shadow: 0 -1px 8px rgba(0,0,0,.04);
+}
+.tab-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 6px 0 4px; color: var(--text3);
+  font-size: 10px; cursor: pointer; position: relative; transition: all .2s;
+}
+.tab-item .tab-icon { display: flex; align-items: center; justify-content: center; margin-bottom: 2px; }
+.tab-item .tab-icon svg { width: 22px; height: 22px; }
+.tab-item.active { color: var(--green); font-weight: 500; }
+.tab-item.active::before {
+  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 20px; height: 3px; background: var(--green); border-radius: 0 0 3px 3px;
+}
+
+/* ---- PAGES ---- */
+.page { display: none; padding: 12px 14px; animation: fadeIn .25s; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ---- PULL TO REFRESH ---- */
+.pull-hint {
+  text-align: center; padding: 8px 0 4px; color: var(--text3); font-size: 12px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  opacity: 0; transition: opacity .3s; user-select: none; pointer-events: none;
+}
+
+/* ---- FILTER BAR ---- */
+.filter-bar {
+  display: flex; gap: 8px; padding: 0 0 12px; overflow-x: auto;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-chip {
+  flex-shrink: 0; padding: 7px 15px; border-radius: 20px; font-size: 13px;
+  background: #fff; color: var(--text2); border: 1.5px solid var(--border);
+  cursor: pointer; white-space: nowrap; transition: all .2s;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.filter-chip .fc-icon svg { width: 16px; height: 16px; }
+.filter-chip.active {
+  background: var(--green-light); color: var(--green);
+  border-color: var(--green); font-weight: 500;
+}
+
+/* ---- SORT ROW ---- */
+.sort-row { display: flex; gap: 20px; padding: 0 0 12px; font-size: 13px; color: var(--text3); }
+.sort-item {
+  cursor: pointer; padding: 2px 0; display: inline-flex; align-items: center; gap: 4px;
+  transition: all .2s;
+}
+.sort-item .si-icon svg { width: 14px; height: 14px; }
+.sort-item.active { color: var(--green); font-weight: 500; border-bottom: 2px solid var(--green); }
+
+/* ---- SKELETON ---- */
+@keyframes shimmer {
+  0% { background-position: -300px 0; }
+  100% { background-position: 300px 0; }
+}
+.skeleton-card {
+  background: var(--card); border-radius: var(--radius); padding: 14px;
+  margin-bottom: 10px; box-shadow: var(--shadow);
+}
+.skeleton-line {
+  height: 14px; background: #eee; border-radius: 4px; margin-bottom: 10px;
+  background-image: linear-gradient(90deg, #eee 0px, #f8f8f8 150px, #eee 300px);
+  background-size: 300px 100%;
+  animation: shimmer 1.8s infinite;
+}
+.skeleton-line.w40 { width: 40%; }
+.skeleton-line.w60 { width: 60%; }
+.skeleton-line.w80 { width: 80%; }
+.skeleton-line.w100 { width: 100%; }
+.skeleton-line.h24 { height: 24px; margin-bottom: 8px; }
+
+/* ---- SPINNER ---- */
+.spinner-overlay {
+  display: flex; justify-content: center; padding: 20px 0;
+}
+.spinner {
+  width: 28px; height: 28px; border: 3px solid var(--border);
+  border-top-color: var(--green); border-radius: 50%;
+  animation: spin .6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- JOB CARDS ---- */
+.job-card {
+  background: var(--card); border-radius: var(--radius); padding: 14px;
+  margin-bottom: 10px; box-shadow: 0 1px 8px rgba(0,0,0,.04);
+  cursor: pointer; transition: transform .15s, box-shadow .15s;
+  position: relative; overflow: hidden;
+  border-left: 3px solid transparent;
+}
+.job-card:active { transform: scale(.985); box-shadow: 0 1px 4px rgba(0,0,0,.02); }
+.job-card .card-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 10px;
+}
+.job-card .type-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 500;
+  flex-shrink: 0;
+}
+.job-card .type-tag .tt-icon svg { width: 14px; height: 14px; }
+.job-card .title {
+  font-size: 16px; font-weight: 600; flex: 1; margin-left: 10px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  line-height: 1.3;
+}
+.job-card .salary {
+  font-size: 18px; font-weight: 700; color: var(--green);
+  white-space: nowrap; margin-left: 8px;
+}
+.job-card .info-row {
+  display: flex; align-items: center; gap: 6px; font-size: 12px;
+  color: var(--text2); margin-bottom: 5px;
+}
+.job-card .info-row .ir-icon svg { width: 13px; height: 13px; }
+.job-card .card-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; color: var(--text3); margin-top: 6px;
+}
+
+/* ---- JOB CARD EXPIRED ---- */
+.job-card.expired { opacity: 0.55; }
+.job-card.expired .salary { color: var(--text3); }
+
+/* ---- BADGES ---- */
+.badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 600;
+  line-height: 1.6;
+}
+.badge-new { background: #E8F8EF; color: var(--green); }
+.badge-urgent { background: #FFF3E0; color: var(--orange); }
+.badge-expired { background: #F0F0F0; color: var(--text3); }
+.badge-group { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+
+/* ---- FORMS ---- */
+.form-section { margin-bottom: 16px; }
+.form-label { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 8px; display: block; }
+.type-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.type-cell {
+  border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 4px;
+  text-align: center; cursor: pointer; transition: all .2s; font-size: 11px;
+  background: #fff; display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.type-cell .tc-icon svg { width: 22px; height: 22px; }
+.type-cell.selected { border-color: var(--green); background: var(--green-light); color: var(--green); }
+input, textarea, select {
+  width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+  border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff;
+  color: var(--text); outline: none; transition: border-color .2s; -webkit-appearance: none;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--green); }
+textarea { resize: vertical; min-height: 80px; }
+.btn {
+  display: flex; align-items: center; justify-content: center; height: 44px;
+  border-radius: 8px; font-size: 15px; font-weight: 500; border: none;
+  cursor: pointer; width: 100%; transition: all .2s; gap: 6px;
+}
+.btn:active { opacity: .8; transform: scale(.98); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-outline { background: transparent; color: var(--green); border: 1.5px solid var(--green); }
+.btn-disabled { opacity: .4; pointer-events: none; }
+.btn-sm { height: 34px; font-size: 13px; border-radius: 6px; width: auto; padding: 0 14px; }
+.btn-danger-text { background: none; border: none; color: var(--danger); font-size: 13px; cursor: pointer; padding: 6px 0; }
+.btn-dashed { background: none; border: 1px dashed var(--border2); color: var(--text3); font-size: 13px; }
+.btn-dashed:active { border-color: var(--green); color: var(--green); }
+.stepper { display: inline-flex; align-items: center; gap: 16px; }
+.stepper button {
+  width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--border);
+  background: #fff; font-size: 20px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; color: var(--text);
+}
+.stepper .val { font-size: 18px; font-weight: 600; min-width: 30px; text-align: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 6px 14px; border-radius: 20px; font-size: 13px;
+  border: 1.5px solid var(--border); cursor: pointer; background: #fff; transition: all .2s;
+}
+.chip.on { background: var(--green-light); color: var(--green); border-color: var(--green); }
+
+/* ---- MODAL ---- */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200;
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: fadeIn .2s;
+}
+.modal-sheet {
+  background: #fff; width: 100%; max-width: 480px;
+  border-radius: 16px 16px 0 0; max-height: 85vh; overflow-y: auto;
+  padding: 16px 16px 24px; animation: slideUp .3s; box-shadow: 0 -4px 20px rgba(0,0,0,.12);
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-sheet .drag-handle {
+  width: 36px; height: 5px; background: #ddd; border-radius: 3px;
+  margin: 0 auto 16px;
+}
+.modal-sheet h2 { font-size: 18px; margin-bottom: 12px; line-height: 1.3; }
+.modal-sheet .row {
+  display: flex; justify-content: space-between; padding: 10px 0;
+  font-size: 14px; border-bottom: 1px solid var(--border); align-items: center;
+}
+.modal-sheet .row .rl { color: var(--text2); flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
+.modal-sheet .row .rl svg { width: 16px; height: 16px; }
+.modal-sheet .row .rr { color: var(--text); font-weight: 500; text-align: right; flex: 1; margin-left: 12px; }
+.modal-sheet .desc {
+  background: var(--bg); border-radius: 8px; padding: 12px;
+  margin: 12px 0; font-size: 13px; color: var(--text2); line-height: 1.6;
+}
+.modal-sheet .btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.modal-sheet .detail-actions {
+  display: flex; gap: 8px; padding-top: 12px; margin-top: 8px;
+  border-top: 1px solid var(--border); justify-content: flex-end;
+}
+
+/* ---- REPORT ---- */
+.report-option {
+  display: flex; align-items: center; padding: 14px 12px; border-radius: 8px;
+  cursor: pointer; border: 1.5px solid var(--border); margin-bottom: 8px;
+  font-size: 14px; transition: all .2s;
+}
+.report-option:active { border-color: var(--danger); background: #FFF5F5; color: var(--danger); }
+
+/* ---- MESSAGES ---- */
+.msg-item {
+  display: flex; align-items: center; padding: 14px 0;
+  border-bottom: 1px solid var(--border); cursor: pointer; transition: background .1s;
+}
+.msg-item:active { background: #fafafa; }
+.msg-avatar {
+  width: 48px; height: 48px; border-radius: 50%; background: var(--green-light);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.msg-avatar svg { width: 22px; height: 22px; color: var(--green); }
+.msg-body { flex: 1; margin-left: 12px; overflow: hidden; }
+.msg-body .name { font-size: 15px; font-weight: 500; }
+.msg-body .preview {
+  font-size: 13px; color: var(--text3); margin-top: 3px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.msg-right { text-align: right; flex-shrink: 0; margin-left: 8px; }
+.msg-right .time { font-size: 11px; color: var(--text3); }
+.msg-right .badge {
+  display: inline-block; background: var(--danger); color: #fff;
+  font-size: 10px; min-width: 18px; height: 18px; border-radius: 9px;
+  line-height: 18px; text-align: center; margin-top: 4px; padding: 0 5px;
+}
+
+/* ---- PROFILE ---- */
+.profile-header { text-align: center; padding: 28px 0 20px; }
+.profile-avatar {
+  width: 72px; height: 72px; border-radius: 50%; background: var(--green-light);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 10px;
+}
+.profile-avatar svg { width: 36px; height: 36px; color: var(--green); }
+.profile-name { font-size: 18px; font-weight: 600; cursor: pointer; }
+.profile-name:hover { color: var(--green); }
+.menu-list { margin-top: 8px; }
+.menu-item {
+  display: flex; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border);
+  cursor: pointer; font-size: 15px; transition: background .1s;
+}
+.menu-item:active { background: #fafafa; }
+.menu-item .mi-icon { margin-right: 12px; width: 28px; text-align: center; display: flex; justify-content: center; }
+.menu-item .mi-icon svg { width: 20px; height: 20px; }
+.menu-item .arrow { color: var(--text3); margin-left: auto; }
+
+/* ---- TOAST ---- */
+.toast {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: rgba(0,0,0,.75); color: #fff; padding: 10px 24px;
+  border-radius: 8px; font-size: 14px; z-index: 999; pointer-events: none;
+  animation: toastIn .3s; white-space: nowrap;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.9); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ---- EMPTY ---- */
+.empty { text-align: center; padding: 60px 20px; color: var(--text3); }
+.empty .e-icon svg { width: 48px; height: 48px; margin-bottom: 12px; }
+.empty p { font-size: 14px; }
+
+/* ---- CHAT ---- */
+.chat-page {
+  position: fixed; inset: 0; background: var(--bg); z-index: 150;
+  display: none; flex-direction: column; max-width: 480px; margin: 0 auto;
+}
+.chat-page.open { display: flex; }
+.chat-header {
+  background: var(--card); padding: 12px 16px; display: flex;
+  align-items: center; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 10;
+}
+.chat-header .back {
+  font-size: 20px; margin-right: 12px; cursor: pointer; color: var(--green);
+  display: flex; align-items: center;
+}
+.chat-header .back svg { width: 24px; height: 24px; }
+.chat-header .title { font-size: 16px; font-weight: 600; }
+.chat-msgs {
+  flex: 1; overflow-y: auto; padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.chat-date-divider { text-align: center; font-size: 11px; color: var(--text3); padding: 4px 0; }
+.chat-bubble {
+  max-width: 75%; padding: 10px 14px; border-radius: 12px;
+  font-size: 14px; line-height: 1.5; word-break: break-all;
+}
+.chat-bubble.mine {
+  align-self: flex-end; background: var(--green-light); color: var(--text);
+  border-bottom-right-radius: 4px;
+}
+.chat-bubble.other {
+  align-self: flex-start; background: var(--card); color: var(--text);
+  border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+}
+.chat-bubble .t { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.chat-input-bar {
+  display: flex; gap: 8px; padding: 10px 16px calc(10px + var(--safe));
+  background: var(--card); border-top: 1px solid var(--border);
+}
+.chat-input-bar input {
+  flex: 1; padding: 8px 12px; border-radius: 20px;
+  background: var(--bg); border: none; font-size: 14px;
+}
+.chat-input-bar button {
+  width: 60px; height: 36px; border-radius: 20px; background: var(--green);
+  color: #fff; border: none; font-size: 14px; cursor: pointer;
+}
 </style>
 </head>
 <body>
 
-<div class="header"><span>📍 广州</span><span>随时零</span><span style="width:50px"></span></div>
+<div class="header"><span class="h-left">📍 广州</span><span class="h-title">随时零</span><span style="width:50px"></span></div>
 
+<!-- PAGE: FIND -->
 <div class="page active" id="page-find">
+  <div class="pull-hint" id="pullHint"><span style="display:flex;align-items:center;gap:4px">下拉刷新</span></div>
   <div class="filter-bar" id="filterBar"></div>
   <div class="sort-row" id="sortRow"></div>
-  <div id="jobList"></div>
-  <div id="emptyJobs" class="empty" style="display:none"><div class="icon">📋</div><p>暂时没有相关工作</p></div>
+  <div id="skeletonList">
+    <div class="skeleton-card"><div class="skeleton-line h24 w60"></div><div class="skeleton-line w100"></div><div class="skeleton-line w80"></div><div class="skeleton-line w40"></div></div>
+    <div class="skeleton-card"><div class="skeleton-line h24 w50"></div><div class="skeleton-line w100"></div><div class="skeleton-line w80"></div><div class="skeleton-line w40"></div></div>
+    <div class="skeleton-card"><div class="skeleton-line h24 w70"></div><div class="skeleton-line w100"></div><div class="skeleton-line w80"></div><div class="skeleton-line w40"></div></div>
+  </div>
+  <div id="jobList" style="display:none"></div>
+  <div class="spinner-overlay" id="jobSpinner" style="display:none"><div class="spinner"></div></div>
+  <div id="emptyJobs" class="empty" style="display:none"><div class="e-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg></div><p>暂时没有相关工作</p></div>
 </div>
 
+<!-- PAGE: POST -->
 <div class="page" id="page-post">
   <div id="step1">
     <div class="form-section"><label class="form-label">选择工作类型</label><div class="type-grid" id="typeGrid"></div></div>
@@ -129,43 +424,137 @@ textarea{resize:vertical;min-height:80px}
   </div>
 </div>
 
+<!-- PAGE: MSG -->
 <div class="page" id="page-msg">
   <div id="msgList"></div>
-  <div id="emptyMsg" class="empty"><div class="icon">💬</div><p>暂无消息</p></div>
+  <div id="emptyMsg" class="empty"><div class="e-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><p>暂无消息</p></div>
 </div>
 
+<!-- PAGE: MINE -->
 <div class="page" id="page-mine">
   <div class="profile-header">
-    <div class="profile-avatar">👤</div>
+    <div class="profile-avatar"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
     <div class="profile-name" id="profileName">点击登录</div>
   </div>
   <div class="menu-list">
-    <div class="menu-item" onclick="showMyJobs()"><span class="icon">📋</span>我发布的活<span class="arrow">›</span></div>
-    <div class="menu-item" onclick="showMyApps()"><span class="icon">📝</span>我报名的活<span class="arrow">›</span></div>
-    <div class="menu-item" onclick="clearData()"><span class="icon">🗑️</span>清除本地数据<span class="arrow">›</span></div>
+    <div class="menu-item" onclick="showMyJobs()"><span class="mi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg></span>我发布的活<span class="arrow">›</span></div>
+    <div class="menu-item" onclick="showMyApps()"><span class="mi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></span>我报名的活<span class="arrow">›</span></div>
+    <div class="menu-item" onclick="clearData()"><span class="mi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></span>清除本地数据<span class="arrow">›</span></div>
   </div>
 </div>
 
+<!-- TAB BAR -->
 <div class="tab-bar">
-  <div class="tab-item active" data-page="find" onclick="switchTab('find')"><span class="tab-icon">🔍</span>找活</div>
-  <div class="tab-item" data-page="post" onclick="switchTab('post')"><span class="tab-icon">➕</span>发活</div>
-  <div class="tab-item" data-page="msg" onclick="switchTab('msg')"><span class="tab-icon">💬</span>消息</div>
-  <div class="tab-item" data-page="mine" onclick="switchTab('mine')"><span class="tab-icon">👤</span>我的</div>
+  <div class="tab-item active" data-page="find" onclick="switchTab('find')">
+    <span class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>找活
+  </div>
+  <div class="tab-item" data-page="post" onclick="switchTab('post')">
+    <span class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>发活
+  </div>
+  <div class="tab-item" data-page="msg" onclick="switchTab('msg')">
+    <span class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span>消息
+  </div>
+  <div class="tab-item" data-page="mine" onclick="switchTab('mine')">
+    <span class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>我的
+  </div>
 </div>
 
+<!-- MODAL -->
 <div class="modal-overlay" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
   <div class="modal-sheet" id="modalContent"></div>
 </div>
 
+<!-- CHAT PAGE -->
 <div class="chat-page" id="chatPage">
-  <div class="chat-header"><span class="back" onclick="closeChat()">←</span><span class="title" id="chatTitle">聊天</span></div>
+  <div class="chat-header">
+    <span class="back" onclick="closeChat()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></span>
+    <span class="title" id="chatTitle">聊天</span>
+  </div>
   <div class="chat-msgs" id="chatMsgs"></div>
   <div class="chat-input-bar"><input id="chatInput" placeholder="输入消息..." onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()">发送</button></div>
 </div>
 
+<!-- TOAST -->
 <div class="toast" id="toast" style="display:none"></div>
 
 <script>
+// ========== PWA SETUP ==========
+(function() {
+  // PWA Manifest via blob URL
+  var manifest = {
+    name: '随时零',
+    short_name: '随时零',
+    start_url: '/',
+    display: 'standalone',
+    background_color: '#F5F5F5',
+    theme_color: '#07C160',
+    icons: [{
+      src: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="32" fill="#07C160"/><text x="96" y="126" text-anchor="middle" font-size="96" font-weight="bold" fill="white" font-family="sans-serif">零</text></svg>'),
+      sizes: '192x192', type: 'image/svg+xml'
+    }]
+  };
+  var manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+  var manifestUrl = URL.createObjectURL(manifestBlob);
+  var link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = manifestUrl;
+  document.head.appendChild(link);
+
+  // Service Worker via Blob URL
+  try {
+    var swCode = 'self.addEventListener("install", function(e){self.skipWaiting()});' +
+      'self.addEventListener("activate", function(e){e.waitUntil(clients.claim())});' +
+      'self.addEventListener("fetch", function(e){' +
+      'e.respondWith(caches.open("ssl-v1").then(function(c){' +
+      'return c.match(e.request).then(function(r){' +
+      'return r||fetch(e.request).then(function(resp){' +
+      'var clone=resp.clone();c.put(e.request,clone);return resp})})}))});';
+    var swBlob = new Blob([swCode], {type: 'application/javascript'});
+    var swUrl = URL.createObjectURL(swBlob);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register(swUrl).catch(function(){});
+    }
+  } catch(e) {}
+})();
+
+// ========== SVG ICONS ==========
+var I = {
+  // Tab icons defined inline above; here are type & UI icons
+  box: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+  wrench: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>',
+  handshake: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h3a2 2 0 012 2v14a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2V5a2 2 0 012-2h3"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>',
+  megaphone: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a3 3 0 010 6M6 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h2l7-5v16l-7-5z"/><line x1="6" y1="9" x2="6" y2="15"/></svg>',
+  tie: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 6h8l2 16H6l2-16z"/><path d="M12 10v6"/></svg>',
+  globe: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>',
+  camera: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+  utensils: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2v20M18 2a4 4 0 00-4 4v6h4V6a4 4 0 00-4-4zM6 2v20M6 2a4 4 0 00-4 4v2h4V6a4 4 0 00-4-4z"/><line x1="6" y1="20" x2="6" y2="12"/></svg>',
+  broom: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2M3 21l8-8"/><path d="M17 6l-5 5M9 14l-3 3M14 9l3-3"/><line x1="21" y1="2" x2="14" y2="9"/></svg>',
+  arm: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15c-2 4-6 6-10 5s-6-5-5-9c.5-2 2-3.7 4-4.5"/><path d="M15 7a4 4 0 00-4 4v7"/><circle cx="11" cy="7" r="2"/></svg>',
+  clock: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  trending: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+  mapPin: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  locSmall: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  calSmall: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  clockSmall: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  close: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  check: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  search: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  plus: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  chat: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+  user: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+  report: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+  back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+  message: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>'
+};
+
+// Map job type value to its SVG icon name
+var typeIconMap = {
+  'move': 'box', 'build': 'wrench', 'assist': 'handshake', 'promo': 'megaphone',
+  'host': 'tie', 'translate': 'globe', 'photo': 'camera', 'cater': 'utensils',
+  'clean': 'broom', 'other': 'arm'
+};
+
 // ========== SUPABASE INIT ==========
 const SB_URL = 'https://fcdijborswrmdklqwsccg.supabase.co';
 const SB_KEY = 'sb_publishable__Iq36RKqr9eGlATZxX_H6g_baGEA3kv';
@@ -182,11 +571,11 @@ function setUserName(n) { localStorage.setItem('ssl_uname', n); }
 
 // ========== CONSTANTS ==========
 const JOB_TYPES = [
-  {v:'move',l:'搬运/装卸',i:'📦',c:'#FF9800'},{v:'build',l:'展位搭建/拆除',i:'🔧',c:'#2196F3'},
-  {v:'assist',l:'活动协助',i:'🤝',c:'#4CAF50'},{v:'promo',l:'促销推广',i:'📢',c:'#E91E63'},
-  {v:'host',l:'礼仪接待',i:'👔',c:'#9C27B0'},{v:'translate',l:'翻译',i:'🌐',c:'#00BCD4'},
-  {v:'photo',l:'摄影摄像',i:'📷',c:'#795548'},{v:'cater',l:'餐饮帮工',i:'🍽️',c:'#FF5722'},
-  {v:'clean',l:'家政清洁',i:'🧹',c:'#607D8B'},{v:'other',l:'其他体力劳动',i:'💪',c:'#999'}
+  {v:'move',l:'搬运/装卸',i:'box',c:'#FF9800'},{v:'build',l:'展位搭建/拆除',i:'wrench',c:'#2196F3'},
+  {v:'assist',l:'活动协助',i:'handshake',c:'#4CAF50'},{v:'promo',l:'促销推广',i:'megaphone',c:'#E91E63'},
+  {v:'host',l:'礼仪接待',i:'tie',c:'#9C27B0'},{v:'translate',l:'翻译',i:'globe',c:'#00BCD4'},
+  {v:'photo',l:'摄影摄像',i:'camera',c:'#795548'},{v:'cater',l:'餐饮帮工',i:'utensils',c:'#FF5722'},
+  {v:'clean',l:'家政清洁',i:'broom',c:'#607D8B'},{v:'other',l:'其他体力劳动',i:'arm',c:'#999'}
 ];
 const CHIP_TAGS = [
   {v:'18+',l:'年满18岁'},{v:'male',l:'限男性'},{v:'female',l:'限女性'},
@@ -199,6 +588,7 @@ let UI = { jobs: [], myApps: [], myPosts: [], msgs: [] };
 let chatTarget = null, msgSub = null;
 let postForm = { type: '', title: '', date: '', time: '', addr: '', count: 1, pay: '', payType: 'day', reqs: [], desc: '' };
 let selChips = [];
+let initialLoadDone = false;
 
 // ========== DB HELPERS ==========
 async function loadJobs() {
@@ -209,6 +599,11 @@ async function loadJobs() {
   let { data } = await q;
   UI.jobs = data || [];
   renderJobs();
+  if (!initialLoadDone) {
+    initialLoadDone = true;
+    document.getElementById('skeletonList').style.display = 'none';
+    document.getElementById('jobList').style.display = 'block';
+  }
 }
 
 async function loadMyData() {
@@ -239,27 +634,82 @@ function switchTab(t) {
 
 // ========== JOB LISTING ==========
 function renderFilters() {
-  let h = '<div class="filter-chip' + (!activeType ? ' active' : '') + '" onclick="setType(\'\')">全部</div>';
-  JOB_TYPES.forEach(t => { h += '<div class="filter-chip' + (activeType === t.v ? ' active' : '') + '" onclick="setType(\'' + t.v + '\')">' + t.i + ' ' + t.l + '</div>'; });
+  var h = '<div class="filter-chip' + (!activeType ? ' active' : '') + '" onclick="setType(\'\')">全部</div>';
+  JOB_TYPES.forEach(function(t) {
+    var svg = I[typeIconMap[t.v]] || I.arm;
+    h += '<div class="filter-chip' + (activeType === t.v ? ' active' : '') + '" onclick="setType(\'' + t.v + '\')"><span class="fc-icon">' + svg.replace('width="24"','width="16"').replace('height="24"','height="16"') + '</span> ' + t.l + '</div>';
+  });
   document.getElementById('filterBar').innerHTML = h;
-  document.getElementById('sortRow').innerHTML = [{ v: 'latest', l: '最新' }, { v: 'pay', l: '薪资最高' }].map(s => '<span class="sort-item' + (sortBy === s.v ? ' active' : '') + '" onclick="setSort(\'' + s.v + '\')">' + s.l + '</span>').join('');
+  document.getElementById('sortRow').innerHTML = [
+    { v: 'latest', l: '最新', ic: I.clock },
+    { v: 'pay', l: '薪资最高', ic: I.trending }
+  ].map(function(s) {
+    return '<span class="sort-item' + (sortBy === s.v ? ' active' : '') + '" onclick="setSort(\'' + s.v + '\')"><span class="si-icon">' + s.ic.replace('width="24"','width="14"').replace('height="24"','height="14"') + '</span>' + s.l + '</span>';
+  }).join('');
 }
-function setType(t) { activeType = activeType === t ? '' : t; renderFilters(); loadJobs(); }
-function setSort(s) { sortBy = s; renderFilters(); loadJobs(); }
+function setType(t) { activeType = activeType === t ? '' : t; renderFilters(); showJobSpinner(); loadJobs(); }
+function setSort(s) { sortBy = s; renderFilters(); showJobSpinner(); loadJobs(); }
+
+function showJobSpinner() {
+  if (initialLoadDone) {
+    document.getElementById('jobSpinner').style.display = 'flex';
+  }
+}
+
+function getToday() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getBadges(j) {
+  var badges = [];
+  var now = Date.now();
+  var createdAt = j.created_at ? new Date(j.created_at).getTime() : 0;
+  var hoursAgo = (now - createdAt) / 3600000;
+  if (hoursAgo < 1) badges.push({ cls: 'badge-new', text: '新发布' });
+  var today = getToday();
+  if (j.work_date < today) badges.push({ cls: 'badge-expired', text: '已过期' });
+  else {
+    var workDate = new Date(j.work_date + 'T00:00:00');
+    var daysUntil = (workDate.getTime() - new Date(today + 'T00:00:00').getTime()) / 86400000;
+    var needCount = j.need_count || 1;
+    var appliedCount = j.applied_count || 0;
+    if (appliedCount < needCount * 0.5 && daysUntil >= 0 && daysUntil < 3) {
+      badges.push({ cls: 'badge-urgent', text: '急招' });
+    }
+  }
+  return badges;
+}
+
+function isJobExpired(j) {
+  return j.work_date < getToday();
+}
 
 function renderJobs() {
-  let h = '';
-  UI.jobs.forEach(j => {
-    let t = JOB_TYPES.find(x => x.v === j.type) || JOB_TYPES[9];
-    h += '<div class="job-card" onclick="openDetail(' + j.id + ')">'
-      + '<div class="top"><span class="type-tag" style="background:' + t.c + '18;color:' + t.c + '">' + t.i + ' ' + t.l + '</span><span class="title">' + j.title + '</span><span class="salary">' + fmtPay(j.pay, j.pay_type) + '</span></div>'
-      + '<div class="info"><span>📅 ' + j.work_date + ' ' + j.work_time + '</span></div>'
-      + '<div class="info"><span>📍 ' + j.address + '</span></div>'
-      + '<div class="bottom"><span>已报' + (j.applied_count || 0) + '/' + (j.need_count || 1) + '人</span><span>' + fmtRel(new Date(j.created_at)) + '</span></div>'
+  var h = '';
+  UI.jobs.forEach(function(j) {
+    var t = JOB_TYPES.find(function(x) { return x.v === j.type; }) || JOB_TYPES[9];
+    var svg = I[typeIconMap[t.v]] || I.arm;
+    var expired = isJobExpired(j);
+    var badges = getBadges(j);
+    var badgeHtml = '';
+    if (badges.length) {
+      badgeHtml = '<div class="badge-group">' + badges.map(function(b) { return '<span class="badge ' + b.cls + '">' + b.text + '</span>'; }).join('') + '</div>';
+    }
+    h += '<div class="job-card' + (expired ? ' expired' : '') + '" style="border-left-color:' + t.c + '" onclick="openDetail(' + j.id + ')">'
+      + '<div class="card-top"><span class="type-tag" style="background:' + t.c + '18;color:' + t.c + '"><span class="tt-icon">' + svg.replace('width="24"','width="14"').replace('height="24"','height="14"') + '</span> ' + t.l + '</span><span class="title">' + j.title + '</span><span class="salary">' + fmtPay(j.pay, j.pay_type) + '</span></div>'
+      + '<div class="info-row"><span class="ir-icon">' + I.calSmall + '</span>' + j.work_date + ' ' + j.work_time + '</div>'
+      + '<div class="info-row"><span class="ir-icon">' + I.locSmall + '</span>' + j.address + '</div>'
+      + '<div class="card-bottom"><span>已报' + (j.applied_count || 0) + '/' + (j.need_count || 1) + '人</span><span>' + fmtRel(new Date(j.created_at)) + '</span></div>'
+      + badgeHtml
       + '</div>';
   });
   document.getElementById('jobList').innerHTML = h;
   document.getElementById('emptyJobs').style.display = UI.jobs.length ? 'none' : 'block';
+  document.getElementById('jobSpinner').style.display = 'none';
+  if (initialLoadDone) {
+    document.getElementById('skeletonList').style.display = 'none';
+    document.getElementById('jobList').style.display = 'block';
+  }
 }
 
 function fmtPay(p, t) { if (!p) return '面议'; if (t === 'hour') return p + '元/时'; if (t === 'total') return p + '元'; return p + '元/天'; }
@@ -270,35 +720,87 @@ function openDetail(id) {
   let j = UI.jobs.find(x => x.id === id);
   if (!j) return;
   let t = JOB_TYPES.find(x => x.v === j.type) || JOB_TYPES[9];
+  var svg = I[typeIconMap[t.v]] || I.arm;
   let hasApplied = UI.myApps.includes(id);
   let isMine = UI.myPosts.includes(id);
-  let h = '<div class="close"></div>'
-    + '<span class="type-tag" style="background:' + t.c + '18;color:' + t.c + ';margin-bottom:8px">' + t.i + ' ' + t.l + '</span>'
+  let expired = isJobExpired(j);
+  let badges = getBadges(j);
+  var badgeHtml = '';
+  if (badges.length) {
+    badgeHtml = '<div style="margin-bottom:8px">' + badges.map(function(b) { return '<span class="badge ' + b.cls + '" style="margin-right:4px">' + b.text + '</span>'; }).join('') + '</div>';
+  }
+
+  let h = '<div class="drag-handle"></div>'
+    + '<span class="type-tag" style="background:' + t.c + '18;color:' + t.c + ';margin-bottom:8px"><span class="tt-icon">' + svg.replace('width="24"','width="14"').replace('height="24"','height="14"') + '</span> ' + t.l + '</span>'
+    + badgeHtml
     + '<h2>' + j.title + '</h2>'
-    + '<div class="row"><span class="l">日期</span><span class="r">' + j.work_date + ' ' + j.work_time + '</span></div>'
-    + '<div class="row"><span class="l">地点</span><span class="r">' + j.address + '</span></div>'
-    + '<div class="row"><span class="l">薪资</span><span class="r" style="color:var(--green);font-size:16px;font-weight:700">' + fmtPay(j.pay, j.pay_type) + '</span></div>'
-    + '<div class="row"><span class="l">人数</span><span class="r">' + (j.applied_count || 0) + '/' + (j.need_count || 1) + '人已报名</span></div>'
-    + '<div class="row"><span class="l">发布者</span><span class="r">' + (j.author || '匿名用户') + '</span></div>'
+    + '<div class="row"><span class="rl">' + I.calSmall + '日期</span><span class="rr">' + j.work_date + ' ' + j.work_time + '</span></div>'
+    + '<div class="row"><span class="rl">' + I.locSmall + '地点</span><span class="rr">' + j.address + '</span></div>'
+    + '<div class="row"><span class="rl">' + I.clockSmall + '薪资</span><span class="rr" style="color:var(--green);font-size:16px;font-weight:700">' + fmtPay(j.pay, j.pay_type) + '</span></div>'
+    + '<div class="row"><span class="rl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>人数</span><span class="rr">' + (j.applied_count || 0) + '/' + (j.need_count || 1) + '人已报名</span></div>'
+    + '<div class="row"><span class="rl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>发布者</span><span class="rr">' + (j.author || '匿名用户') + '</span></div>'
     + (j.description ? '<div class="desc">' + j.description + '</div>' : '')
     + (j.requirements && j.requirements.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">' + j.requirements.map(r => '<span class="chip on" style="pointer-events:none">' + r + '</span>').join('') + '</div>' : '')
     + '<div class="btn-row">';
   if (isMine) h += '<button class="btn btn-outline" onclick="closeModal()">我发布的</button>';
+  else if (expired) h += '<button class="btn btn-disabled">已过期</button>';
   else if (hasApplied) h += '<button class="btn btn-outline" onclick="cancelApply(' + id + ')">取消报名</button>';
   else if ((j.applied_count || 0) >= (j.need_count || 1)) h += '<button class="btn btn-disabled">已满员</button>';
   else h += '<button class="btn btn-green" onclick="doApply(' + id + ')">立即报名</button>';
+  h += '<button class="btn btn-outline" onclick="shareJob(' + id + ')"><span style="display:inline-flex;align-items:center;gap:4px">' + I.share + ' 分享</span></button>';
   h += '<button class="btn btn-outline" onclick="closeModal()">关闭</button></div>';
+  h += '<div class="detail-actions"><button class="btn-danger-text" onclick="openReport(' + id + ')"><span style="display:inline-flex;align-items:center;gap:2px">' + I.report + ' 举报</span></button></div>';
   document.getElementById('modalContent').innerHTML = h;
   document.getElementById('modal').style.display = 'flex';
 }
+
 function closeModal() { document.getElementById('modal').style.display = 'none'; }
 
+function shareJob(id) {
+  var j = UI.jobs.find(function(x) { return x.id === id; });
+  if (!j) return;
+  var shareText = '【随时零】' + j.title + ' - ' + fmtPay(j.pay, j.pay_type) + ' | ' + j.work_date + ' ' + j.work_time + ' | ' + j.address;
+  if (navigator.share) {
+    navigator.share({ title: j.title, text: shareText }).catch(function(){});
+  } else {
+    navigator.clipboard.writeText(shareText).then(function() { showToast('已复制到剪贴板'); }).catch(function() { showToast('分享失败'); });
+  }
+}
+
+// ========== REPORT ==========
+function openReport(id) {
+  var h = '<div class="drag-handle"></div><h2>举报</h2><p style="color:var(--text2);font-size:13px;margin-bottom:12px">请选择举报原因：</p>';
+  var reasons = [
+    { v: '虚假信息', l: '虚假信息' },
+    { v: '色情内容', l: '色情内容' },
+    { v: '诈骗', l: '诈骗' },
+    { v: '其他', l: '其他' }
+  ];
+  reasons.forEach(function(r) {
+    h += '<div class="report-option" onclick="submitReport(' + id + ',\'' + r.v + '\')">' + r.l + '</div>';
+  });
+  h += '<button class="btn btn-outline" style="margin-top:8px" onclick="closeModal()">取消</button>';
+  document.getElementById('modalContent').innerHTML = h;
+}
+
+async function submitReport(id, reason) {
+  var uid = getUserId();
+  var uname = getUserName();
+  var j = UI.jobs.find(function(x) { return x.id === id; });
+  var content = '举报岗位「' + (j ? j.title : '') + '」原因：' + reason + ' （举报人：' + uname + '）';
+  await sb.from('messages').insert({ sender_id: uid, sender_name: uname, receiver_id: 'report', content: content, job_id: String(id), read: false });
+  closeModal();
+  showToast('举报已提交，感谢反馈');
+}
+
+// ========== APPLY / CANCEL ==========
 async function doApply(id) {
   let uid = getUserId(), uname = getUserName();
   if (UI.myApps.includes(id)) { showToast('已报名'); return; }
+  let j = UI.jobs.find(x => x.id === id);
+  if (j && isJobExpired(j)) { showToast('该岗位已过期'); return; }
   let { error } = await sb.from('applications').insert({ job_id: id, user_id: uid, user_name: uname });
   if (error) { showToast('报名失败'); return; }
-  let j = UI.jobs.find(x => x.id === id);
   if (j) {
     let nc = (j.applied_count || 0) + 1;
     await sb.from('jobs').update({ applied_count: nc }).eq('id', id);
@@ -329,7 +831,10 @@ function renderPostForm() {
   document.getElementById('step1').style.display = 'block';
   document.getElementById('step2').style.display = 'none';
   let h = '';
-  JOB_TYPES.forEach(t => { h += '<div class="type-cell' + (postForm.type === t.v ? ' selected' : '') + '" onclick="selType(\'' + t.v + '\')"><span class="icon">' + t.i + '</span>' + t.l + '</div>'; });
+  JOB_TYPES.forEach(t => {
+    var svg = I[typeIconMap[t.v]] || I.arm;
+    h += '<div class="type-cell' + (postForm.type === t.v ? ' selected' : '') + '" onclick="selType(\'' + t.v + '\')"><span class="tc-icon">' + svg + '</span>' + t.l + '</div>';
+  });
   document.getElementById('typeGrid').innerHTML = h;
   document.getElementById('btnNext').classList.toggle('btn-disabled', !postForm.type);
   document.getElementById('chips').innerHTML = CHIP_TAGS.map(c => '<span class="chip' + (selChips.includes(c.v) ? ' on' : '') + '" onclick="togChip(\'' + c.v + '\')">' + c.l + '</span>').join('');
@@ -387,7 +892,7 @@ function renderMsgs() {
   let h = '';
   convs.forEach(c => {
     h += '<div class="msg-item" onclick="openChat(\'' + c.other + '\',\'' + (c.otherName || '用户') + '\',\'' + (c.jobId || '') + '\')">'
-      + '<div class="msg-avatar">💬</div><div class="msg-body"><div class="name">' + c.otherName + '</div><div class="preview">' + c.last + '</div></div>'
+      + '<div class="msg-avatar">' + I.chat.replace('width="24"','width="22"').replace('height="24"','height="22"') + '</div><div class="msg-body"><div class="name">' + c.otherName + '</div><div class="preview">' + c.last + '</div></div>'
       + '<div class="msg-right"><div class="time">' + fmtRel(new Date(c.time)) + '</div>' + (c.unread ? '<div class="badge">●</div>' : '') + '</div></div>';
   });
   document.getElementById('msgList').innerHTML = h;
@@ -450,10 +955,11 @@ async function showMyJobs() {
   let { data } = await sb.from('jobs').select('*').eq('author_id', uid).order('created_at', { ascending: false });
   let jobs = data || [];
   if (!jobs.length) { showToast('还没有发布过工作'); return; }
-  let h = '<div class="close"></div><h2>我发布的活</h2>';
+  let h = '<div class="drag-handle"></div><h2>我发布的活</h2>';
   jobs.forEach(j => {
     let t = JOB_TYPES.find(x => x.v === j.type) || JOB_TYPES[9];
-    h += '<div class="job-card" onclick="openDetail(' + j.id + ');closeModal()"><div class="top"><span class="type-tag" style="background:' + t.c + '18;color:' + t.c + '">' + t.i + ' ' + t.l + '</span><span class="title">' + j.title + '</span></div><div class="info"><span>📅 ' + j.work_date + '</span><span>👤 ' + (j.applied_count || 0) + '/' + (j.need_count || 1) + '人</span></div></div>';
+    var svg = I[typeIconMap[t.v]] || I.arm;
+    h += '<div class="job-card" onclick="openDetail(' + j.id + ');closeModal()"><div class="card-top"><span class="type-tag" style="background:' + t.c + '18;color:' + t.c + '"><span class="tt-icon">' + svg.replace('width="24"','width="14"').replace('height="24"','height="14"') + '</span> ' + t.l + '</span><span class="title">' + j.title + '</span></div><div class="info-row"><span class="ir-icon">' + I.calSmall + '</span>' + j.work_date + '</div><div class="info-row"><span class="ir-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>' + (j.applied_count || 0) + '/' + (j.need_count || 1) + '人</div></div>';
   });
   h += '<button class="btn btn-outline" style="margin-top:12px" onclick="closeModal()">关闭</button>';
   document.getElementById('modalContent').innerHTML = h;
@@ -466,10 +972,12 @@ async function showMyApps() {
   if (!ids.length) { showToast('还没有报名过工作'); return; }
   let { data: jobs } = await sb.from('jobs').select('*').in('id', ids);
   if (!jobs || !jobs.length) { showToast('还没有报名过工作'); return; }
-  let h = '<div class="close"></div><h2>我报名的活</h2>';
+  let h = '<div class="drag-handle"></div><h2>我报名的活</h2>';
   jobs.forEach(j => {
     let t = JOB_TYPES.find(x => x.v === j.type) || JOB_TYPES[9];
-    h += '<div class="job-card" onclick="openDetail(' + j.id + ');closeModal()"><div class="top"><span class="type-tag" style="background:' + t.c + '18;color:' + t.c + '">' + t.i + ' ' + t.l + '</span><span class="title">' + j.title + '</span></div><div class="info"><span>📅 ' + j.work_date + '</span><span>' + fmtPay(j.pay, j.pay_type) + '</span></div></div>';
+    var svg = I[typeIconMap[t.v]] || I.arm;
+    var expired = isJobExpired(j);
+    h += '<div class="job-card' + (expired ? ' expired' : '') + '" onclick="openDetail(' + j.id + ');closeModal()"><div class="card-top"><span class="type-tag" style="background:' + t.c + '18;color:' + t.c + '"><span class="tt-icon">' + svg.replace('width="24"','width="14"').replace('height="24"','height="14"') + '</span> ' + t.l + '</span><span class="title">' + j.title + '</span></div><div class="info-row"><span class="ir-icon">' + I.calSmall + '</span>' + j.work_date + '</div><div class="info-row"><span style="font-weight:600;color:var(--green)">' + fmtPay(j.pay, j.pay_type) + '</span></div></div>';
   });
   h += '<button class="btn btn-outline" style="margin-top:12px" onclick="closeModal()">关闭</button>';
   document.getElementById('modalContent').innerHTML = h;
@@ -483,6 +991,26 @@ function showToast(msg) {
   el.textContent = msg; el.style.display = 'block';
   setTimeout(() => el.style.display = 'none', 2000);
 }
+
+// ========== PULL TO REFRESH (simple touch hint) ==========
+(function() {
+  var touchStartY = 0;
+  var pullHint = document.getElementById('pullHint');
+  document.addEventListener('touchstart', function(e) { touchStartY = e.touches[0].clientY; }, {passive: true});
+  document.addEventListener('touchmove', function(e) {
+    if (activeTab !== 'find') return;
+    var dy = e.touches[0].clientY - touchStartY;
+    if (window.scrollY === 0 && dy > 30) {
+      pullHint.style.opacity = '1';
+    }
+  }, {passive: true});
+  document.addEventListener('touchend', function() {
+    if (pullHint.style.opacity === '1') {
+      showJobSpinner();
+      loadJobs().then(function() { pullHint.style.opacity = '0'; });
+    }
+  });
+})();
 
 // ========== INIT ==========
 renderFilters();
