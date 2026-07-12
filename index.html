@@ -837,7 +837,7 @@ function renderPostForm() {
   });
   document.getElementById('typeGrid').innerHTML = h;
   document.getElementById('btnNext').classList.toggle('btn-disabled', !postForm.type);
-  document.getElementById('chips').innerHTML = CHIP_TAGS.map(c => '<span class="chip' + (selChips.includes(c.v) ? ' on' : '') + '" onclick="togChip(\'' + c.v + '\')">' + c.l + '</span>').join('');
+  document.getElementById('chips').innerHTML = CHIP_TAGS.map(c => '<span class="chip' + (selChips.includes(c.v) ? ' on' : '') + '" onclick="togChip(\'' + c.v + '\')" style="cursor:pointer;user-select:none;touch-action:manipulation">' + c.l + '</span>').join('');
 }
 function selType(v) { postForm.type = v; renderPostForm(); var b = document.getElementById('btnNext'); b.classList.remove('btn-disabled'); b.removeAttribute('disabled'); }
 function togChip(v) { let i = selChips.indexOf(v); if (i > -1) selChips.splice(i, 1); else selChips.push(v); renderPostForm(); }
@@ -864,20 +864,26 @@ async function submitPost() {
   postForm.desc = document.getElementById('fDesc').value.trim();
   postForm.reqs = selChips.map(c => { let x = CHIP_TAGS.find(t => t.v === c); return x ? x.l : c; });
   if (!postForm.title || !postForm.date || !postForm.time || !postForm.addr || !postForm.pay) { showToast('请填写完整信息'); return; }
-  let { error } = await sb.from('jobs').insert({
-    type: postForm.type, title: postForm.title, work_date: postForm.date, work_time: postForm.time,
-    address: postForm.addr, need_count: postForm.count, pay: postForm.pay, pay_type: postForm.payType,
-    requirements: postForm.reqs, description: postForm.desc, author: uname, author_id: uid
-  });
-  if (error) { showToast('发布失败：' + error.message); return; }
-  postForm = { type: '', title: '', date: '', time: '', addr: '', count: 1, pay: '', payType: 'day', reqs: [], desc: '' };
-  selChips = [];
-  document.getElementById('step1').style.display = 'block';
-  document.getElementById('step2').style.display = 'none';
-  document.getElementById('btnNext').classList.add('btn-disabled');
-  renderPostForm(); loadJobs(); loadMyData();
-  showToast('发布成功！');
-  switchTab('find');
+  showToast('发布中...');
+  try {
+    let { error } = await sb.from('jobs').insert({
+      type: postForm.type, title: postForm.title, work_date: postForm.date, work_time: postForm.time,
+      address: postForm.addr, need_count: postForm.count, pay: postForm.pay, pay_type: postForm.payType,
+      requirements: postForm.reqs, description: postForm.desc, author: uname, author_id: uid
+    });
+    if (error) { showToast('发布失败：' + error.message); return; }
+    postForm = { type: '', title: '', date: '', time: '', addr: '', count: 1, pay: '', payType: 'day', reqs: [], desc: '' };
+    selChips = [];
+    document.getElementById('step1').style.display = 'block';
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('btnNext').classList.add('btn-disabled');
+    renderPostForm(); loadJobs(); loadMyData();
+    showToast('发布成功！');
+    switchTab('find');
+  } catch(e) {
+    showToast('网络异常，数据库可能正在维护中。请稍后重试。');
+    console.error(e);
+  }
 }
 
 // ========== MESSAGES ==========
