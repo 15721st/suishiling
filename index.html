@@ -839,7 +839,7 @@ function renderPostForm() {
   document.getElementById('btnNext').classList.toggle('btn-disabled', !postForm.type);
   document.getElementById('chips').innerHTML = CHIP_TAGS.map(c => '<span class="chip' + (selChips.includes(c.v) ? ' on' : '') + '" onclick="togChip(\'' + c.v + '\')">' + c.l + '</span>').join('');
 }
-function selType(v) { postForm.type = v; renderPostForm(); document.getElementById('btnNext').classList.remove('btn-disabled'); }
+function selType(v) { postForm.type = v; renderPostForm(); var b = document.getElementById('btnNext'); b.classList.remove('btn-disabled'); b.removeAttribute('disabled'); }
 function togChip(v) { let i = selChips.indexOf(v); if (i > -1) selChips.splice(i, 1); else selChips.push(v); renderPostForm(); }
 function changeCount(d) { postForm.count = Math.max(1, Math.min(100, postForm.count + d)); document.getElementById('fCount').textContent = postForm.count; }
 
